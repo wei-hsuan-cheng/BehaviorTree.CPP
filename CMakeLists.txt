@@ -22,6 +22,9 @@ option(ENABLE_FUZZING "Enable fuzzing builds" OFF)
 option(USE_AFLPLUSPLUS "Use AFL++ instead of libFuzzer" OFF)
 option(ENABLE_DEBUG "Enable debug build with full symbols" OFF)
 option(FORCE_STATIC_LINKING "Force static linking of all dependencies" OFF)
+option(BTCPP_WRITE_CLANGD_TO_SOURCE_DIR
+    "Write the generated .clangd file into the source tree"
+    OFF)
 
 option(USE_VENDORED_CPPZMQ "Use the bundled version of cppzmq" ON)
 option(USE_VENDORED_FLATBUFFERS "Use the bundled version of flatbuffers" ON)
@@ -301,8 +304,7 @@ endif()
 
 ######################################################
 # Generate .clangd configuration file for standalone header checking
-file(WRITE ${PROJECT_SOURCE_DIR}/.clangd
-"CompileFlags:
+set(BTCPP_CLANGD_CONTENT "CompileFlags:
   Add:
     - -xc++
     - -std=c++17
@@ -312,6 +314,13 @@ file(WRITE ${PROJECT_SOURCE_DIR}/.clangd
     - -I${PROJECT_SOURCE_DIR}/3rdparty/tinyxml2
     - -I${PROJECT_SOURCE_DIR}/3rdparty/minicoro
 ")
+
+file(GENERATE OUTPUT ${PROJECT_BINARY_DIR}/.clangd
+    CONTENT "${BTCPP_CLANGD_CONTENT}")
+
+if(BTCPP_WRITE_CLANGD_TO_SOURCE_DIR)
+    file(WRITE ${PROJECT_SOURCE_DIR}/.clangd "${BTCPP_CLANGD_CONTENT}")
+endif()
 
 ######################################################
 # INSTALL
